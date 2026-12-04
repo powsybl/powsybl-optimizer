@@ -155,7 +155,7 @@ final class AcopfInitializer {
     }
 
     private static double getNeutralReactivePower(VscConverterStation vsc) {
-        // middle of the envelope of the PQ diagram, as the ACOPF bounds it
+        // middle of the envelope of the PQ diagram, which does not depend on the active power
         ReactiveLimits limits = vsc.getReactiveLimits();
         if (limits instanceof ReactiveCapabilityCurve curve) {
             double minQ = curve.getPoints().stream().mapToDouble(ReactiveCapabilityCurve.Point::getMinQ).min().orElseThrow();
