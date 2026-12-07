@@ -9,7 +9,9 @@ package com.powsybl.openreac.parameters.output.network;
 import com.powsybl.ampl.converter.AmplSubset;
 import com.powsybl.commons.util.StringToIntMapper;
 import com.powsybl.iidm.modification.GeneratorModification;
+import com.powsybl.iidm.network.Generator;
 import com.powsybl.iidm.network.Network;
+import com.powsybl.iidm.network.regulation.RegulationMode;
 
 /**
  * @author Nicolas Pierre {@literal <nicolas.pierre at artelys.com>}
@@ -38,14 +40,17 @@ public class GeneratorNetworkOutput extends AbstractNetworkOutput<GeneratorModif
     @Override
     protected void readLine(String[] tokens, StringToIntMapper<AmplSubset> stringToIntMapper) {
         String id = stringToIntMapper.getId(AmplSubset.GENERATOR, Integer.parseInt(tokens[ID_COLUMN_INDEX]));
-        double targetV = readDouble(tokens[TARGET_V_COLUMN_INDEX]) * network.getGenerator(id).getRegulatingTerminal().getVoltageLevel().getNominalV();
+        Generator generator = network.getGenerator(id);
+        double targetV = readDouble(tokens[TARGET_V_COLUMN_INDEX]) * generator.getRegulatingTerminal().getVoltageLevel().getNominalV();
         double targetQ = readDouble(tokens[TARGET_Q_COLUMN_INDEX]);
 
         GeneratorModification.Modifs modifs = new GeneratorModification.Modifs();
-        if (targetQ != network.getGenerator(id).getRegulatingTargetQ()) {
+        // The reactive power of a generator in tan(phi) regulation is fixed in the optimization
+        if (!generator.isRegulatingWithMode(RegulationMode.REACTIVE_POWER_PER_ACTIVE_POWER)
+                && targetQ != generator.getRegulatingTargetQ()) {
             modifs.setTargetQ(targetQ);
         }
-        if (targetV != network.getGenerator(id).getRegulatingTargetV()) {
+        if (targetV != generator.getRegulatingTargetV()) {
             modifs.setTargetV(targetV);
         }
         modifications.add(new GeneratorModification(id, modifs));

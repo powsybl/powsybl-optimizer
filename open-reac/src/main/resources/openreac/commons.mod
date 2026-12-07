@@ -207,8 +207,10 @@ set SHUNT_FIX := setof {(1,s,n) in SHUNT: s not in PARAM_SHUNT and n in BUSCC} (
 #
 # Control parameters for reactive power of units
 #
+# Units with a fixed reactive power: those specified by the user, and those in tan(phi) regulation
+# (unit_Qc is then tan(phi) times the target active power)
 # If unit_Qc is not consistent, then reactive power will be a variable
-set UNIT_FIXQ := {(g,n) in UNITON: g in PARAM_UNIT_FIXQ and abs(unit_Qc[1,g,n])<PQmax };
+set UNIT_FIXQ := {(g,n) in UNITON: (g in PARAM_UNIT_FIXQ or unit_tanphi_regul[1,g,n] == "true") and abs(unit_Qc[1,g,n])<PQmax };
 
 #
 # Control parameters for ratios of transformers
