@@ -18,7 +18,7 @@ Please note that:
   Therefore, when the optimization results are exported, **these generators are exported with a reactive power target of $0$**.
   Generators with condenser capability (`condenser` column of `ampl_network_generators.txt`) are the exception, as they can control voltage whatever their active power.
 - Generators and batteries in tan(phi) regulation (`REACTIVE_POWER_PER_ACTIVE_POWER` regulation mode) have a fixed reactive power,
-  equal to $\tan\varphi$ times their target active power, which is not bounded by their reactive limits.
+  equal to $\tan\varphi$ times their target active power and limited to $[qPc; QPc]$, their reactive power limits at this active power.
 - **Neither current limits nor power limits** on branches are considered in the optimization.
 - Branches with one side open are considered in optimization. However, tap changer ratios cannot be optimized on these branches.
 - The voltage controls are not taken into account in the optimization model, as its purpose is to determine them (see [OpenReac](index.md#openreac)).
