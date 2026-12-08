@@ -222,10 +222,10 @@ sum{(qq,k,n) in BRANCHCC} base100MVA * V[k] * Red_Tran_Rea_Dir[qq,k,n]
 + sum{(qq,m,k) in BRANCHCC_WITH_SIDE_1_OPENED} base100MVA * V[k] * Red_Tran_Rea_Inv_Side_1_Opened[qq,m,k]
 # Generating units
 - sum{(g,k) in UNITON: (g,k) not in UNIT_FIXQ } Q[g,k]
-- sum{(g,k) in UNIT_FIXQ} unit_Qc[1,g,k]
+- sum{(g,k) in UNIT_FIXQ} unit_QFix[g,k]
 # Batteries
 - sum{(b,k) in BATTERYON} battery_qvar[b,k]
-- sum{(b,k) in BATTERYCC: (b,k) not in BATTERYON} battery_q0[1,b,k]
+- sum{(b,k) in BATTERYCC: (b,k) not in BATTERYON} battery_QFix[b,k]
 # Loads
 + sum{(c,k) in LOADCC} load_QFix[1,c,k]
 # Shunts

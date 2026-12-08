@@ -84,8 +84,14 @@ set UNITON := {(g,n) in UNITCC : abs(unit_Pc[1,g,n]) >= Pnull};
 # battery's reactive capability is carried by its converter, which can be online
 # even at P=0. A battery is controllable iff it lies in the main synchronous
 # component AND is flagged as regulating voltage. Non-regulating batteries keep
-# their fixed q0 injection (cf. acopf.mod reactive balance).
+# a fixed injection (cf. battery_QFix).
 set BATTERYON := {(b,n) in BATTERYCC : battery_vregul[1,b,n] == "true"};
+
+# Reactive power of the other batteries. In tan(phi) regulation, it is limited to [battery_qPc, battery_QPc]
+param battery_QFix{(b,n) in BATTERYCC diff BATTERYON} :=
+  if battery_tanphi_regul[1,b,n] == "true"
+    then min(max(battery_q0[1,b,n],battery_qPc[1,b,n]),battery_QPc[1,b,n])
+    else battery_q0[1,b,n];
 
 # Active and reactive targets of converter stations
 # Warning: the losses are ignored
@@ -211,6 +217,12 @@ set SHUNT_FIX := setof {(1,s,n) in SHUNT: s not in PARAM_SHUNT and n in BUSCC} (
 # (unit_Qc is then tan(phi) times the target active power)
 # If unit_Qc is not consistent, then reactive power will be a variable
 set UNIT_FIXQ := {(g,n) in UNITON: (g in PARAM_UNIT_FIXQ or unit_tanphi_regul[1,g,n] == "true") and abs(unit_Qc[1,g,n])<PQmax };
+
+# Reactive power of these units. In tan(phi) regulation, it is limited to [unit_qPc, unit_QPc]
+param unit_QFix{(g,n) in UNIT_FIXQ} :=
+  if unit_tanphi_regul[1,g,n] == "true"
+    then min(max(unit_Qc[1,g,n],unit_qPc[1,g,n]),unit_QPc[1,g,n])
+    else unit_Qc[1,g,n];
 
 #
 # Control parameters for ratios of transformers

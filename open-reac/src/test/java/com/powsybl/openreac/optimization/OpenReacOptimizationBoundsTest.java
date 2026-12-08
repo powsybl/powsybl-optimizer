@@ -9,6 +9,7 @@ package com.powsybl.openreac.optimization;
 
 import com.powsybl.commons.report.ReportNode;
 import com.powsybl.iidm.network.*;
+import com.powsybl.iidm.network.regulation.RegulationMode;
 import com.powsybl.openreac.network.VoltageControlNetworkFactory;
 import com.powsybl.openreac.parameters.input.OpenReacParameters;
 import com.powsybl.openreac.parameters.input.algo.ReactiveSlackBusesMode;
@@ -123,7 +124,39 @@ class OpenReacOptimizationBoundsTest extends AbstractOpenReacRunnerTest {
         Network network = create(102, 50, 100, 150);
         setSymmetricReactiveCapabilityCurve(network.getGenerator("g1"), 50, 0, 100, 148);
         // add a generator to allow convergence, as variable P of g1 will be fixed to 102 in optimization
-        network.getVoltageLevel("vl1").newGenerator()
+        addSecondGenerator(network);
+        testAllModifAndLoadFlow(network, "optimization/bounds/generator-q-bounds-extrapolated/valid", parameters, ReportNode.NO_OP);
+
+        // verify non convergence due to insufficient bounds
+        setSymmetricReactiveCapabilityCurve(network.getGenerator("g1"), 50, 0, 100, 140);
+        OpenReacResult result = runOpenReac(network, "optimization/bounds/generator-q-bounds-extrapolated/invalid", parameters, true);
+        assertEquals(OpenReacStatus.NOT_OK, result.getStatus());
+    }
+
+    @Test
+    void testTanPhiGeneratorQLimitedToReactiveLimits() throws IOException {
+        // g1 is in tan(phi) regulation, with tan(phi) * targetP = 200 MVar, and g2 can only produce reactive power
+        Network network = create(100, 50, 150, 150);
+        Generator g1 = network.getGenerator("g1");
+        g1.newVoltageRegulation()
+                .withMode(RegulationMode.REACTIVE_POWER_PER_ACTIVE_POWER)
+                .withSlope(2)
+                .withRegulating(true)
+                .build();
+        addSecondGenerator(network).newMinMaxReactiveLimits().setMinQ(0).setMaxQ(60).add();
+
+        // verify feasibility when the reactive power of g1 is limited to its maxQ, as g2 provides the rest of the load
+        g1.newMinMaxReactiveLimits().setMinQ(-100).setMaxQ(100).add();
+        testAllModifAndLoadFlow(network, "optimization/bounds/tanphi-generator-q-limits/valid", parameters, ReportNode.NO_OP);
+
+        // verify non convergence when it is within the reactive limits, as g2 cannot absorb the excess
+        g1.newMinMaxReactiveLimits().setMinQ(-250).setMaxQ(250).add();
+        OpenReacResult result = runOpenReac(network, "optimization/bounds/tanphi-generator-q-limits/invalid", parameters, true);
+        assertEquals(OpenReacStatus.NOT_OK, result.getStatus());
+    }
+
+    private static Generator addSecondGenerator(Network network) {
+        return network.getVoltageLevel("vl1").newGenerator()
                 .setId("g2")
                 .setConnectableBus("b1")
                 .setBus("b1")
@@ -133,12 +166,6 @@ class OpenReacOptimizationBoundsTest extends AbstractOpenReacRunnerTest {
                 .setMaxP(2)
                 .setVoltageRegulatorOn(true)
                 .add();
-        testAllModifAndLoadFlow(network, "optimization/bounds/generator-q-bounds-extrapolated/valid", parameters, ReportNode.NO_OP);
-
-        // verify non convergence due to insufficient bounds
-        setSymmetricReactiveCapabilityCurve(network.getGenerator("g1"), 50, 0, 100, 140);
-        OpenReacResult result = runOpenReac(network, "optimization/bounds/generator-q-bounds-extrapolated/invalid", parameters, true);
-        assertEquals(OpenReacStatus.NOT_OK, result.getStatus());
     }
 
     private static void setSymmetricReactiveCapabilityCurve(Generator generator, double... pAndMaxQ) {
