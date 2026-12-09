@@ -21,7 +21,7 @@ With `NEUTRAL`, the voltage target $V_i^t$ of the objective function is $1$ p.u.
 
 ## DC load flow
 
-A DC load flow is then solved with [OpenLoadFlow](https://github.com/powsybl/powsybl-open-loadflow) on the main synchronous component, in place of the DCOPF formerly solved in AMPL.
+A DC load flow is then solved with [OpenLoadFlow](https://github.com/powsybl/powsybl-network-analysis) on the main synchronous component, in place of the DCOPF formerly solved in AMPL.
 The active power mismatch is distributed on the generators proportionally to their active power target, regardless of their active power limits as in the former DCOPF, and what cannot be distributed is left on the slack bus: the ACOPF has its own handling of the active power balance (see [Constraints](acOptimalPowerflow.md#constraints)).
 As in OpenLoadFlow, the VSC HVDC lines with an enabled angle droop active power control (IIDM extension `hvdcAngleDroopActivePowerControl`) are modeled in AC emulation,
 saturated at the operator active power range of the extension `hvdcOperatorActivePowerRange` if present, at the maximum active power of the line otherwise.
