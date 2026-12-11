@@ -301,7 +301,7 @@ for {(g,n) in UNITON} {
     let corrected_unit_Qp[g,n] := tempo;
   }
 
-  # condensers with null active power (the only units in UNITON with |Pc| < Pnull):
+  # units with condenser capability and null active power (the only units in UNITON with |Pc| < Pnull):
   # Qmin/Qmax are taken at P=0, as the cascade below may land in the default case for Pc=0
   if abs(unit_Pc[1,g,n]) < Pnull then {
     let corrected_unit_Qmin[g,n] := corrected_unit_qp0[g,n];

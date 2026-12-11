@@ -9,6 +9,7 @@ package com.powsybl.openreac.optimization;
 
 import com.powsybl.commons.report.ReportNode;
 import com.powsybl.iidm.network.*;
+import com.powsybl.iidm.network.regulation.RegulationMode;
 import com.powsybl.openreac.network.VoltageControlNetworkFactory;
 import com.powsybl.openreac.parameters.input.OpenReacParameters;
 import com.powsybl.openreac.parameters.input.algo.ReactiveSlackBusesMode;
@@ -401,7 +402,7 @@ class OpenReacOptimizationBoundsTest extends AbstractOpenReacRunnerTest {
 
     @Test
     void testCondenserQBoundsTakenAtP0() throws IOException {
-        // verify feasibility when minQ/maxQ of a condenser with null targetP are taken at P=0 (targetP = 0 < minP)
+        // verify feasibility when minQ/maxQ of a generator with condenser capability and null targetP are taken at P=0 (targetP = 0 < minP)
         Network network = createWithNullTargetP(true, 105);
         testAllModifAndLoadFlow(network, "optimization/bounds/condenser-q-bounds-taken-at-p0/valid", parameters, ReportNode.NO_OP);
 
@@ -410,7 +411,7 @@ class OpenReacOptimizationBoundsTest extends AbstractOpenReacRunnerTest {
         OpenReacResult result = runOpenReac(network, "optimization/bounds/condenser-q-bounds-taken-at-p0/invalid", parameters, true);
         assertEquals(OpenReacStatus.NOT_OK, result.getStatus());
 
-        // verify non convergence when the generator is not a condenser, as it is then excluded from the optimization
+        // verify non convergence when the generator has no condenser capability, as it is then excluded from the optimization
         network = createWithNullTargetP(false, 105);
         result = runOpenReac(network, "optimization/bounds/condenser-q-bounds-taken-at-p0/not-condenser", parameters, true);
         assertEquals(OpenReacStatus.NOT_OK, result.getStatus());
@@ -438,10 +439,13 @@ class OpenReacOptimizationBoundsTest extends AbstractOpenReacRunnerTest {
                 .setConnectableBus("b1")
                 .setBus("b1")
                 .setTargetP(1)
-                .setTargetV(390)
+                .setLocalTargetV(390)
                 .setMinP(0)
                 .setMaxP(2)
-                .setVoltageRegulatorOn(true)
+                .newVoltageRegulation()
+                        .withMode(RegulationMode.VOLTAGE)
+                        .withRegulating(true)
+                        .add()
                 .add();
         return network;
     }
