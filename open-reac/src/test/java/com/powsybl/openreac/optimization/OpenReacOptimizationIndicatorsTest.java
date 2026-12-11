@@ -161,6 +161,22 @@ class OpenReacOptimizationIndicatorsTest extends AbstractOpenReacRunnerTest {
     }
 
     @Test
+    void testTanPhiGeneratorIndicators() throws IOException {
+        Network network = VoltageControlNetworkFactory.createWithGeneratorRemoteControl();
+        network.getGenerator("g2").newVoltageRegulation()
+                .withMode(RegulationMode.REACTIVE_POWER_PER_ACTIVE_POWER)
+                .withSlope(0.25)
+                .withRegulating(true)
+                .build();
+        OpenReacResult result = runOpenReac(network, "optimization/indicators/tanphi-generator-test", true);
+
+        assertEquals(OpenReacStatus.OK, result.getStatus());
+        // verify that the generator in tan(phi) regulation is fixed in optimization
+        assertEquals(1, Integer.parseInt(result.getIndicators().get("nb_unit_with_fixed_reactive_power")));
+        assertEquals(2, Integer.parseInt(result.getIndicators().get("nb_unit_with_variable_reactive_power")));
+    }
+
+    @Test
     void testTransformersIndicators() throws IOException {
         Network network = VoltageControlNetworkFactory.createNetworkWith2T2wt();
         OpenReacParameters parameters = new OpenReacParameters();
