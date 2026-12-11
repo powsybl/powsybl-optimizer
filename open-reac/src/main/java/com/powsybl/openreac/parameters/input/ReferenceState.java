@@ -23,7 +23,8 @@ public enum ReferenceState {
     NETWORK,
     /**
      * Voltage magnitudes at 1 pu, transformers at their neutral tap, linear shunt compensators disconnected, VSC
-     * converter stations at the middle of their reactive power range, as generators and batteries are in the ACOPF.
+     * converter stations at the middle of the envelope of their reactive capability diagram, while the ACOPF starts
+     * generators and batteries at the middle of their reactive bounds.
      * Non linear shunt compensators are left as they are.
      */
     NEUTRAL
