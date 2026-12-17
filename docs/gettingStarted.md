@@ -70,5 +70,5 @@ OpenReacResult results = run(network, network.getVariantManager().getWorkingVari
 results.applyAllModifications(network);
 ```
 
-To verify the quality of the solution computed by OpenReac, the load flow implementation of [PowSyBl Open Load Flow](https://github.com/powsybl/powsybl-open-loadflow) can be used.
-Refer to the [dedicated documentation](https://powsybl.readthedocs.io/projects/powsybl-open-loadflow/en/latest/index.html) for more details.
+To verify the quality of the solution computed by OpenReac, the load flow implementation of [PowSyBl Open Load Flow](https://github.com/powsybl/powsybl-network-analysis) can be used.
+Refer to the [dedicated documentation](https://powsybl.readthedocs.io/projects/powsybl-network-analysis/en/latest/index.html) for more details.

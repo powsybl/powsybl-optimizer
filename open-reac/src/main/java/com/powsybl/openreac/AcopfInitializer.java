@@ -24,20 +24,20 @@ import com.powsybl.iidm.network.extensions.HvdcAngleDroopActivePowerControl;
 import com.powsybl.iidm.network.regulation.RegulationMode;
 import com.powsybl.loadflow.LoadFlowParameters;
 import com.powsybl.math.matrix.SparseMatrixFactory;
+import com.powsybl.na.commons.PerUnit;
+import com.powsybl.na.graph.EvenShiloachGraphDecrementalConnectivityFactory;
+import com.powsybl.na.network.LfBus;
+import com.powsybl.na.network.LfHvdc;
+import com.powsybl.na.network.LfNetwork;
+import com.powsybl.na.network.LfNetworkStateUpdateParameters;
+import com.powsybl.na.network.ReactivePowerDispatchMode;
+import com.powsybl.na.network.ReferenceBusSelectionMode;
+import com.powsybl.na.network.SlackBusSelectionMode;
+import com.powsybl.na.network.impl.LfNetworkLoaderImpl;
 import com.powsybl.openloadflow.OpenLoadFlowParameters;
 import com.powsybl.openloadflow.dc.DcLoadFlowEngine;
 import com.powsybl.openloadflow.dc.DcLoadFlowParameters;
 import com.powsybl.openloadflow.dc.DcLoadFlowResult;
-import com.powsybl.openloadflow.graph.EvenShiloachGraphDecrementalConnectivityFactory;
-import com.powsybl.openloadflow.network.LfBus;
-import com.powsybl.openloadflow.network.LfHvdc;
-import com.powsybl.openloadflow.network.LfNetwork;
-import com.powsybl.openloadflow.network.LfNetworkStateUpdateParameters;
-import com.powsybl.openloadflow.network.ReactivePowerDispatchMode;
-import com.powsybl.openloadflow.network.ReferenceBusSelectionMode;
-import com.powsybl.openloadflow.network.SlackBusSelectionMode;
-import com.powsybl.openloadflow.network.impl.LfNetworkLoaderImpl;
-import com.powsybl.openloadflow.util.PerUnit;
 import com.powsybl.openreac.parameters.input.OpenReacParameters;
 import com.powsybl.openreac.parameters.input.ReferenceState;
 import org.slf4j.Logger;
@@ -156,7 +156,7 @@ final class AcopfInitializer {
     }
 
     private static double getNeutralReactivePower(VscConverterStation vsc) {
-        // middle of the envelope of the PQ diagram, as the ACOPF bounds it
+        // middle of the envelope of the PQ diagram, which does not depend on the active power
         ReactiveLimits limits = vsc.getReactiveLimits();
         if (limits instanceof ReactiveCapabilityCurve curve) {
             double minQ = curve.getPoints().stream().mapToDouble(ReactiveCapabilityCurve.Point::getMinQ).min().orElseThrow();

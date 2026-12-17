@@ -94,7 +94,7 @@
         <dependency>
             <groupId>com.powsybl</groupId>
             <artifactId>powsybl-open-loadflow</artifactId>
-            <version>${powsybl-open-loadflow.version}</version>
+            <version>${powsybl-network-analysis.version}</version>
         </dependency>
 
         <dependency>
